@@ -1,0 +1,12 @@
+[Unit]
+Description=Speeduck CAN 记录（candump 格式，开机自动）
+After=speeduck-can.service sys-subsystem-net-devices-can0.device
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/speeduck-telemetry/speeduck_canlog.py --dir /var/lib/speeduck/logs --channel can0
+Restart=always
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

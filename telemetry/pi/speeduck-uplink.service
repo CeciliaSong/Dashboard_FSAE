@@ -1,0 +1,13 @@
+[Unit]
+Description=Speeduck 遥测上传（4G → Cloudflare）
+After=network-online.target speeduck-canlog.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/speeduck-telemetry/speeduck_uplink.py --config /etc/speeduck/uplink.json
+Restart=always
+RestartSec=5
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

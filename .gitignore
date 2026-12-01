@@ -1,0 +1,17 @@
+# 编译产物（在树莓派上用 Dashboard/Makefile 重新编译）
+Dashboard/dashboard
+Dashboard/lap_timer
+Dashboard/can_sim
+Dashboard/test_bench
+Dashboard/can_protocol_test
+Dashboard/car_state_test
+*.o
+
+# Python / Node / Cloudflare 本地文件
+__pycache__/
+node_modules/
+.wrangler/
+.dev.vars
+
+# 系统文件
+.DS_Store

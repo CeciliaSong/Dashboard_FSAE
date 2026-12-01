@@ -1,0 +1,12 @@
+[Unit]
+Description=Speeduck CAN0 500k
+BindsTo=sys-subsystem-net-devices-can0.device
+After=sys-subsystem-net-devices-can0.device
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ip link set can0 down
+ExecStart=/usr/sbin/ip link set can0 type can bitrate 500000 listen-only on restart-ms 1000
+ExecStart=/usr/sbin/ip link set can0 up
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target

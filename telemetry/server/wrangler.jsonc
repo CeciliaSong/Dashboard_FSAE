@@ -1,0 +1,21 @@
+{
+  // Speeduck 遥测中转。部署：npx wrangler deploy
+  "name": "speeduck-telemetry",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/ws/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "RELAY", "class_name": "CarRelay" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CarRelay"] }],
+  "vars": {
+    "LOG_QUOTA_MB": "900",   // 日志总量上限，超出时删最旧的
+    "HIST_HOURS": "24"       // 实时曲线历史保留多久
+  }
+  // 想把日志改存到 R2（容量更大）：先 npx wrangler r2 bucket create speeduck-logs，再取消下面一行的注释
+  // ,"r2_buckets": [{ "binding": "LOGS", "bucket_name": "speeduck-logs" }]
+}

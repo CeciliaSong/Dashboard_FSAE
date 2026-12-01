@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>耐久赛仪表 · 本地审核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080c10;color:#f2f5f7;font-family:Arial,"Microsoft YaHei",sans-serif}main{max-width:1440px;margin:auto;padding:24px}.screen{position:relative;aspect-ratio:16/9;background:#080c10;padding:3%;display:grid;grid-template-rows:7% 1fr 20%;gap:3%;overflow:hidden;border-radius:12px}.rpm{background:#202b35;overflow:hidden;position:relative;border-radius:4px}.gradient{height:100%;width:100%;background:linear-gradient(90deg,#35d477 0%,#35d477 45%,#ffc547 72%,#d71920 100%)}.mask{position:absolute;right:0;top:0;bottom:0;width:40%;background:#202b35;transition:width .15s}.middle{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:2.5%}.stack{display:grid;grid-template-rows:1fr 1fr;gap:7%}.tile{background:#151d26;padding:7%;display:flex;flex-direction:column;justify-content:space-between;border-radius:5px;min-width:0}.label{font-size:clamp(14px,1.85vw,27px);font-weight:500;color:#a6b0bc;letter-spacing:.05em}.number{font-size:clamp(25px,5.2vw,76px);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.unit{font-size:clamp(11px,1.35vw,19px);color:#a6b0bc;margin-left:8px;letter-spacing:0}.soc .number{color:#35d477}.soc-track{height:7px;background:#2a3540;border-radius:2px}.soc-fill{height:100%;width:53%;background:#35d477}.speed{align-items:center;justify-content:center;gap:3%;background:#111a23}.speed .number{font-size:clamp(80px,15vw,218px);line-height:1}.speed .unit{font-size:clamp(16px,2.4vw,34px);margin:0}.power .label{color:#42c8f5}.elapsed{font-size:clamp(10px,1.2vw,17px);color:#a6b0bc}.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:2%}.temp{padding:5% 8%;flex-direction:row;align-items:center}.temp .number{font-size:clamp(22px,4vw,58px);color:#35d477}.alarm{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#d71920;color:white;animation:flash 1s steps(1,end) infinite;z-index:2;text-align:center}.alarm.on{display:flex}.alarm strong{font-size:clamp(35px,7vw,100px)}.alarm p{font-size:clamp(16px,2.5vw,36px)}@keyframes flash{0%,100%{background:#d71920}50%{background:#50080c}}.review{margin-top:22px;border-top:1px solid #28333e;padding-top:18px}.heading{display:flex;justify-content:space-between;gap:20px;color:#a6b0bc;font-size:14px;margin-bottom:18px}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.controls label{font-size:13px;color:#a6b0bc;display:flex;flex-direction:column;gap:9px}input,select,button{font:inherit;accent-color:#42c8f5}input[type=number],select,button{color:#f2f5f7;background:#151d26;border:1px solid #344351;padding:8px;border-radius:5px}button{cursor:pointer}.controls output{color:#f2f5f7}.note{color:#a6b0bc;font-size:12px;margin-top:18px}@media(max-width:700px){main{padding:8px}.controls{grid-template-columns:repeat(2,1fr)}.screen{border-radius:4px}.unit{margin-left:3px}.heading{flex-direction:column;gap:5px}}
+</style>
+<main>
+<div class="screen" id="screen">
+ <div class="rpm" role="progressbar" aria-label="电机转速" aria-valuemin="0" aria-valuemax="4700" aria-valuenow="2820"><div class="gradient"></div><div class="mask" id="rpm-mask"></div></div>
+ <div class="middle">
+  <div class="stack">
+   <section class="tile soc"><span class="label">SOC</span><div><span class="number" id="soc-value">53</span><span class="unit">%</span></div><div class="soc-track"><div class="soc-fill" id="soc-fill"></div></div></section>
+   <section class="tile"><span class="label">电压</span><div><span class="number" id="voltage-value">539.6</span><span class="unit">V</span></div></section>
+  </div>
+  <section class="tile speed"><span class="number" id="speed-value">34</span><span class="unit">km/h</span></section>
+  <div class="stack">
+   <section class="tile power"><span class="label">当前功率</span><div><span class="number" id="power-value">18.6</span><span class="unit">kW</span></div></section>
+   <section class="tile power"><span class="label">平均功率</span><div><span class="number">12.4</span><span class="unit">kW</span></div><span class="elapsed">统计时长 08:32</span></section>
+  </div>
+ </div>
+ <div class="temps">
+  <section class="tile temp"><span class="label">电池</span><div><span class="number" id="battery-value">38</span><span class="unit">℃</span></div></section>
+  <section class="tile temp"><span class="label">电机</span><div><span class="number" id="motor-value">68</span><span class="unit">℃</span></div></section>
+  <section class="tile temp"><span class="label">MCU</span><div><span class="number" id="controller-value">74</span><span class="unit">℃</span></div></section>
+ </div>
+ <div class="alarm" id="alarm" role="alert"><strong id="alarm-title">BMS 数据中断</strong><p id="alarm-detail">电池数据不可用</p></div>
+</div>
+<section class="review">
+ <div class="heading"><span>耐久赛仪表 · 本地审核 V1 · 模拟数据</span><button id="fullscreen">全屏查看仪表</button></div>
+ <div class="controls">
+  <label>电机转速（审核控制）<output id="rpm-output">2820 RPM</output><input id="rpm" type="range" min="0" max="4700" value="2820" step="10"></label>
+  <label>车速 km/h<input id="speed" type="number" min="0" max="200" value="34"></label>
+  <label>SOC %<input id="soc" type="number" min="0" max="100" value="53"></label>
+  <label>电池电压 V<input id="voltage" type="number" min="0" max="1000" step="0.1" value="539.6"></label>
+  <label>当前功率 kW<input id="power" type="number" step="0.1" value="18.6"></label>
+  <label>电池温度 ℃<input id="battery" type="number" value="38"></label>
+  <label>电机温度 ℃<input id="motor" type="number" value="68"></label>
+  <label>电控温度 ℃<input id="controller" type="number" value="74"></label>
+  <label>报警场景<select id="scenario"><option value="normal">正常</option><option value="bms">BMS 数据中断</option><option value="mcu">MCU 数据中断</option><option value="fault">系统故障</option></select></label>
+ </div>
+ <p class="note">电池温度 ≤45℃ 绿色，45–60℃ 黄色，>60℃ 红色；电机和电控 ≤70℃ 绿色，70–100℃ 黄色，>100℃ 红色。温度仅变色。报警红/暗红各 0.5 秒，文字常亮。平均功率和统计时长为固定演示值。</p>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const fields=['speed','soc','voltage','power','battery','motor','controller'];
+function update(){
+ const rpm=Number(el('rpm').value);el('rpm-mask').style.width=(100-rpm/4700*100)+'%';el('rpm-output').textContent=rpm+' RPM';document.querySelector('.rpm').setAttribute('aria-valuenow',rpm);
+ for(const name of fields){const value=Number(el(name).value);el(name+'-value').textContent=['voltage','power'].includes(name)?value.toFixed(1):Math.round(value);}
+ const soc=Math.max(0,Math.min(100,Number(el('soc').value))); const socColor=soc<10?'#d71920':soc<30?'#ffc547':'#35d477'; el('soc-fill').style.width=soc+'%'; el('soc-fill').style.background=socColor; el('soc-value').style.color=socColor;
+ for(const name of ['battery','motor','controller']){const value=Number(el(name).value);const low=name==='battery'?45:70;const high=name==='battery'?60:100;el(name+'-value').style.color=value>high?'#d71920':value>low?'#ffc547':'#35d477';}
+ const scene=el('scenario').value;el('alarm').classList.toggle('on',scene!=='normal');
+ const labels={bms:['BMS 数据中断','电池数据不可用'],mcu:['MCU 数据中断','转速及车速不可用'],fault:['系统故障','请检查车辆状态']};
+ if(labels[scene]){el('alarm-title').textContent=labels[scene][0];el('alarm-detail').textContent=labels[scene][1];}
+}
+document.querySelectorAll('input,select').forEach(input=>input.addEventListener('input',update));
+el('fullscreen').addEventListener('click',()=>el('screen').requestFullscreen());update();
+</script>
+</html>
+
+

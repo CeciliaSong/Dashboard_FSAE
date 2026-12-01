@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speeduck 车辆遥测</title>
+<style>
+:root{--ink:#171914;--muted:#474b42;--line:#c9cbc2;--accent:#f1bb39;--paper:#f9f9f5}
+*{box-sizing:border-box}
+body{margin:0;background:#e7e8e2;color:var(--ink);font:700 18px "Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+.sheet{max-width:1440px;min-height:810px;margin:auto;background:var(--paper);padding:40px 58px 36px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:13px;gap:16px}
+.wordmark{font:800 italic 27px "Bahnschrift",sans-serif}
+.preview{color:var(--muted);font-size:16px}
+h1,h2,p{margin:0}h1{font-size:57px;line-height:1.2;margin:25px 0 28px;font-weight:900}
+h2{font-size:21px;font-weight:800}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:33px}
+.speed{display:grid;grid-template-columns:181px minmax(0,1fr);gap:21px;align-items:center;background:#20221e;color:#fff;padding:26px 24px 26px 26px;min-height:318px}
+.speed .hero-value{font-size:113px;line-height:1;display:block;margin:12px 0 3px;color:var(--accent)}
+.value{font:800 48px/.97 "Bahnschrift",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em;white-space:nowrap}
+.unit{font:700 19px "Bahnschrift",sans-serif;color:var(--muted);margin-left:6px;white-space:nowrap}
+.speed .unit{color:#e3e4dc;margin-left:0}
+.rpm{border-top:1px solid #63675d;margin-top:20px;padding-top:13px;display:flex;align-items:baseline;gap:6px;font-size:15px;white-space:nowrap}
+.rpm .value{font-size:20px}
+.chart{min-width:0;margin:0;color:#edede7;font-size:15px}
+.chart figcaption{margin:0 0 14px 37px}
+.plot{position:relative;height:172px;margin-left:37px;border-bottom:1px solid #777b70;background:repeating-linear-gradient(to bottom,#52564d 0 1px,transparent 1px 33.33%)}
+.y-axis{position:absolute;inset:-9px auto -9px -37px;width:28px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;font:700 15px/18px "Bahnschrift",sans-serif}
+.segment{position:absolute;height:3px;background:var(--accent);transform-origin:0 50%}
+.x-axis{margin:10px 0 0 37px;display:flex;justify-content:space-between;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+.stat{min-width:0;border-top:2px solid var(--ink);padding:15px 0 11px;display:flex;flex-direction:column;gap:13px}
+.note{font-size:14px;color:var(--muted)}
+.track{height:6px;background:#dfe2d9;max-width:170px}.track span{width:53%;height:100%;display:block;background:#43694a}
+.temps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:26px}
+.temp{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:16px 0 10px}
+.temp .value{font-size:43px}.temp.warm .value{color:#86560a}
+.logs{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:2px solid var(--ink);margin-top:23px;padding-top:15px}
+button{background:var(--accent);color:var(--ink);border:0;padding:11px 17px;font:inherit;font-size:17px;white-space:nowrap;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#log-message{color:var(--muted);font-size:15px}#log-message:empty{display:none}
+@media screen and (max-width:1120px){.sheet{padding:28px;min-height:100vh}.grid{grid-template-columns:1fr}.stats{row-gap:15px}}
+@media screen and (max-width:620px){.sheet{padding:20px 16px}h1{font-size:43px}.speed{grid-template-columns:1fr;padding:18px;gap:23px}.speed .hero-value{font-size:84px}.stat .value{font-size:38px}.temps{gap:12px}.temp{display:block}.temp h2{font-size:15px;margin-bottom:10px}.temp .value{font-size:31px}.temp .unit{font-size:16px}.logs{align-items:start;flex-wrap:wrap}}
+@page{size:381mm 214.3125mm;margin:0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{width:1440px;height:810px}#log-message{display:none}}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="wordmark">SPEEDUCK</div>
+    <span class="preview">模拟数据</span>
+  </header>
+  <h1>车辆遥测</h1>
+  <div class="grid">
+    <section class="speed" aria-label="车速与电机转速">
+      <div>
+        <h2>车速</h2>
+        <span class="value hero-value">34</span><span class="unit">km/h</span>
+        <div class="rpm"><span>电机转速</span><span class="value">2,820</span><span>rpm</span></div>
+      </div>
+      <figure class="chart" aria-label="模拟车速曲线，过去两分钟最高约 55 公里每小时，当前 34 公里每小时">
+        <figcaption>车速趋势 <span lang="en">· km/h</span></figcaption>
+        <div class="plot" id="speed-plot" aria-hidden="true">
+          <div class="y-axis"><span>60</span><span>40</span><span>20</span><span>0</span></div>
+        </div>
+        <div class="x-axis"><span>2 分钟前</span><span>1 分钟前</span><span>当前</span></div>
+      </figure>
+    </section>
+    <section class="stats" aria-label="电量和功率">
+      <article class="stat"><h2>电量（SOC）</h2><div><span class="value">53</span><span class="unit">%</span></div><div class="track" aria-hidden="true"><span></span></div></article>
+      <article class="stat"><h2>电池总电压</h2><div><span class="value">539.6</span><span class="unit">V</span></div></article>
+      <article class="stat"><h2>当前功率</h2><div><span class="value">18.6</span><span class="unit">kW</span></div></article>
+      <article class="stat"><h2>平均功率</h2><div><span class="value">12.4</span><span class="unit">kW</span></div><p class="note">采样 08:32</p></article>
+    </section>
+  </div>
+  <section class="temps" aria-label="温度">
+    <article class="temp"><h2>电池最高温</h2><div><span class="value">38</span><span class="unit">°C</span></div></article>
+    <article class="temp"><h2>电机温度</h2><div><span class="value">68</span><span class="unit">°C</span></div></article>
+    <article class="temp warm"><h2>电控温度</h2><div><span class="value">74</span><span class="unit">°C</span></div></article>
+  </section>
+  <section class="logs" aria-label="CAN 日志">
+    <h2>CAN 日志</h2><p id="log-message" role="status"></p>
+    <button type="button" id="download">下载日志</button>
+  </section>
+</main>
+<script>
+const samples = [12, 15, 14, 18, 28, 35, 39, 38, 43, 47, 43, 36, 28, 24, 29, 34, 43, 51, 55, 53, 46, 40, 31, 29, 34, 42, 46, 42, 36, 34];
+const plot = document.getElementById('speed-plot');
+const points = samples.map((speed, index) => [index / (samples.length - 1), 1 - speed / 60]);
+const segments = points.slice(1).map(() => {
+  const segment = document.createElement('span');
+  segment.className = 'segment';
+  plot.append(segment);
+  return segment;
+});
+function drawSpeedTrace() {
+  const { width, height } = plot.getBoundingClientRect();
+  segments.forEach((segment, index) => {
+    const [x, y] = points[index];
+    const [nextX, nextY] = points[index + 1];
+    const dx = (nextX - x) * width;
+    const dy = (nextY - y) * height;
+    segment.style.left = `${x * width}px`;
+    segment.style.top = `${y * height - 1.5}px`;
+    segment.style.width = `${Math.hypot(dx, dy) + 1}px`;
+    segment.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+  });
+}
+drawSpeedTrace();
+new ResizeObserver(drawSpeedTrace).observe(plot);
+window.addEventListener('beforeprint', drawSpeedTrace);
+document.getElementById('download').addEventListener('click', () => {
+  document.getElementById('log-message').textContent = '模拟数据暂无可下载的 CAN 日志。';
+});
+</script>
+</body>
+</html>
+
